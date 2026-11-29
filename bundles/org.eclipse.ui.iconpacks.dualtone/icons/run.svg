@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" version="1.1" id="svg6">
+  <defs id="defs6">
+    <clipPath clipPathUnits="userSpaceOnUse" id="clipPath7">
+      <g id="g8">
+        <rect width="16" height="16" fill="#ffffff" id="rect8" x="0" y="0" />
+      </g>
+    </clipPath>
+    </defs>
+  <path style="color:#000000;fill:#499C54;fill-opacity:1;stroke:none;stroke-width:0.571014;stroke-linecap:square;-inkscape-stroke:none;paint-order:markers stroke fill" d="M 9.4700011,15.152002 5.5299989,8.8479983 a 0.625,0.625 0 0 0 -1.0599978,0 L 0.52999894,15.152002 A 0.55424764,0.55424764 61.002692 0 0 1,16 h 8 a 0.55424764,0.55424764 118.99731 0 0 0.4700011,-0.847998 z" id="path40-3" transform="matrix(0,1.7566019,-1.7459619,0,29.43539,-0.7830095)" />
+</svg>

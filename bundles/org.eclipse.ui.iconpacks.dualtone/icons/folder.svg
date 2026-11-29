@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" version="1.1" id="svg5">
+  <defs id="defs5">
+    <mask id="path-1-inside-1_1_2" fill="#ffffff">
+      <rect width="10" height="10" rx="1" id="rect2" x="0" y="0" />
+    </mask>
+    <clipPath clipPathUnits="userSpaceOnUse" id="clipPath1">
+      <g id="g3">
+        <rect width="16" height="16" fill="#ffffff" id="rect3" x="0" y="0" />
+      </g>
+    </clipPath>
+  </defs>
+  <rect style="fill:#a8a8a8;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-opacity:1;paint-order:markers stroke fill" id="rect5" width="15.999999" height="10.988055" x="4.7683716e-07" y="-16" rx="0.99999994" ry="0.99999994" transform="scale(1,-1)" />
+  <path id="rect5-2" style="fill:#a8a8a8;stroke-width:2.00109;stroke-linecap:round;paint-order:markers stroke fill" transform="matrix(1,0,0,-0.99891407,0,0.01737494)" d="M 0.99999994,-6.710629 H 7.0008536 c 0.554,0 0.4460002,0.9994428 0.9999999,1.0000001 l 1.7125242,-0.00986 -2.0565022,2.0732553 A 2.2361013,2.2361013 157.38379 0 1 6.0693119,-2.9858675 H 0.99999994 C 0.44599997,-2.9858675 0,-3.4318668 0,-3.9858669 v -1.724762 c 0,-0.554 0.44599997,-1.0000001 0.99999994,-1.0000001 z" />
+</svg>

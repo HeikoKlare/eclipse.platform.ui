@@ -9,19 +9,19 @@ The concept is discussed in [eclipse.platform.ui#2870](https://github.com/eclips
 
 ## Using icon packs
 
-Icon packs are enabled by the preference `enabledIconPacks` of the node `org.eclipse.e4.ui.iconpacks`, a
-comma-separated list of icon pack IDs ordered by precedence. Changes take effect after a restart.
+Icon packs are enabled and ordered on the preference page _General > Appearance_. Changes take effect after a restart.
 
 - If more than one enabled pack replaces the same icon, the pack that comes first in the list wins.
 - Icons that no enabled pack replaces keep their original appearance.
 - Packs do not need to know each other, so a user can, for example, combine a pack for the Platform with a pack in a
   different style for an extension for which no pack in the Platform's style exists.
 
-The preference is stored per workspace.
+The enabled packs are stored per workspace in the preference `enabledIconPacks` of the node
+`org.eclipse.e4.ui.iconpacks`, a comma-separated list of icon pack IDs ordered by precedence.
 A product can enable icon packs by default via its `plugin_customization.ini`:
 
 ```properties
-org.eclipse.e4.ui.iconpacks/enabledIconPacks=org.example.iconpack.flat,org.example.iconpack.pink
+org.eclipse.e4.ui.iconpacks/enabledIconPacks=org.example.iconpack.flat,org.eclipse.ui.iconpacks.dualtone
 ```
 
 ## Providing an icon pack
@@ -64,8 +64,13 @@ org.eclipse.jface/icons/full/message_error = icons/error.svg
   is relative to the bundle class path, which for most bundles is the bundle root.
 - Keys are written in properties syntax, so `:`, `=` and whitespace in paths must be escaped with a backslash.
 
-To try out how icon packs are combined, see the three small packs with overlapping icons in
-`examples/org.eclipse.ui.examples.iconpacks`.
+The Platform provides the following icon packs:
+
+- `org.eclipse.ui.iconpacks.dualtone`: the dual-tone icons of the
+  [eclipse-dual-tone](https://github.com/eclipse-platform/ui-best-practices/tree/main/iconpacks/eclipse-dual-tone)
+  icon project for the bundles of the Platform UI.
+- `examples/org.eclipse.ui.examples.iconpacks`: three small packs with overlapping icons to try out how packs are
+  combined.
 
 ## How it works
 

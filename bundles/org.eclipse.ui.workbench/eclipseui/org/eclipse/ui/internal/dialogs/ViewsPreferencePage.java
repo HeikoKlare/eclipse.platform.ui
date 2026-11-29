@@ -126,6 +126,8 @@ public class ViewsPreferencePage extends PreferencePage implements IWorkbenchPre
 
 	private Button showDirtyIndicatorForTabs;
 
+	private final IconPacksSelectionArea iconPacksSelection = new IconPacksSelectionArea();
+
 	@Override
 	protected Control createContents(Composite parent) {
 		initializeDialogUnits(parent);
@@ -256,6 +258,7 @@ public class ViewsPreferencePage extends PreferencePage implements IWorkbenchPre
 
 	private void createThemeIndependentComposits(Composite comp) {
 		createColoredLabelsPref(comp);
+		iconPacksSelection.createContents(comp);
 		createEnableMruPref(comp);
 		createShowDirtyIndicatorForTabs(comp);
 	}
@@ -534,6 +537,11 @@ public class ViewsPreferencePage extends PreferencePage implements IWorkbenchPre
 			restartDialogTitle = WorkbenchMessages.ThemeChangeWarningTitle;
 			restartDialogMessage = WorkbenchMessages.ThemeChangeWarningText;
 		}
+		if (iconPacksSelection.performOk()) {
+			showRestartDialog = true;
+			restartDialogTitle = WorkbenchMessages.IconPacksPreference_restartTitle;
+			restartDialogMessage = WorkbenchMessages.IconPacksPreference_restartMessage;
+		}
 		if (isRescaleAtRuntimeChanged) {
 			showRestartDialog = true;
 			restartDialogTitle = WorkbenchMessages.RescaleAtRuntimeSettingChangeWarningTitle;
@@ -610,6 +618,7 @@ public class ViewsPreferencePage extends PreferencePage implements IWorkbenchPre
 					configurationStore.getDefaultBoolean(IWorkbenchPreferenceConstants.RESCALING_AT_RUNTIME));
 		}
 		enableMru.setSelection(defaultPrefs.getBoolean(StackRenderer.MRU_KEY_DEFAULT, StackRenderer.MRU_DEFAULT));
+		iconPacksSelection.performDefaults();
 		super.performDefaults();
 	}
 

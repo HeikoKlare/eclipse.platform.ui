@@ -24,6 +24,8 @@ icons, so it is easy to spot which pack an icon comes from.
 2. Open the drop-down of the _Example Icon Packs_ button in the main toolbar, the one with three overlapping colored
    squares, and select a combination of the example packs. The workbench restarts, as icon packs take effect at
    startup. Clicking the button itself switches to the next combination.
+3. To combine the packs freely, also with other installed packs, open _Preferences > General > Appearance_, select
+   and order the icon packs, apply and restart.
 
 For each icon, the first enabled pack in the combination that replaces it wins. Icons that no enabled pack replaces
 keep their original appearance. For example:
@@ -42,8 +44,9 @@ contains the enabled packs in the order of their precedence:
 org.eclipse.e4.ui.iconpacks/enabledIconPacks=org.eclipse.ui.examples.iconpacks.red,org.eclipse.ui.examples.iconpacks.green,org.eclipse.ui.examples.iconpacks.blue
 ```
 
-The packs can also be combined with any other installed icon pack. Put an example pack in front of it to see that the
-example's icons override the other pack's icons, while all other icons still come from the other pack.
+The packs can also be combined with other installed packs, such as the Eclipse Dual-Tone icon pack of the Platform UI.
+Put an example pack in front of it to see that the example's icons override the dual-tone icons, while all other
+icons still come from the dual-tone pack.
 
 ## Defining an icon pack
 

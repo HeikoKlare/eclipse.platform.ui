@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" version="1.1" id="svg6">
+  <defs id="defs6">
+    <clipPath clipPathUnits="userSpaceOnUse" id="clipPath7">
+      <g id="g8">
+        <rect width="16" height="16" fill="#ffffff" id="rect8" x="0" y="0" />
+      </g>
+    </clipPath>
+  </defs>
+  <path id="rect1" style="fill:#a8a8a8;stroke-linecap:round;paint-order:markers stroke fill" d="M 2 0 C 0.90929723 0 0 0.90929723 0 2 L 0 14 C 0 15.090703 0.90929723 16 2 16 L 14 16 C 15.090703 16 16 15.090703 16 14 L 16 8.5332031 C 15.692081 8.6710329 15.354522 8.75 15 8.75 C 14.631964 8.75 14.295967 8.6594279 14 8.5019531 L 14 14 L 2 14 L 2 2 L 7.4980469 2 C 7.3405721 1.7040332 7.25 1.3680358 7.25 1 C 7.25 0.64547784 7.3289671 0.30791901 7.4667969 0 L 2 0 z " />
+  <path id="path1" style="fill:#a8a8a8;stroke-linecap:round" d="m 9.75,0 a 1,1 0 0 0 -1,1 1,1 0 0 0 1,1 h 2.835938 L 8.292969,6.2929688 a 0.99999499,0.99999499 0 0 0 0,1.4140627 0.99999499,0.99999499 0 0 0 1.414062,0 L 14,3.4140625 V 6.25 A 1,1 0 0 0 15,7.2500005 1,1 0 0 0 16,6.25 V 1 A 1,1 0 0 0 15,0 Z" />
+</svg>

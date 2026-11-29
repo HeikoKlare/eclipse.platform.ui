@@ -177,6 +177,12 @@ public class IconPacksTest {
 	}
 
 	@Test
+	public void testStoreEnabledIconPacks() throws Exception {
+		preferences().setEnabledIconPackIds(List.of(SECOND_PACK, FIRST_PACK));
+		assertEquals(List.of(SECOND_PACK, FIRST_PACK), preferences().getEnabledIconPackIds());
+	}
+
+	@Test
 	public void testEnabledIconPacksAreParsed() {
 		InstanceScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).put(IconPackPreferences.ENABLED_ICON_PACKS,
 				" a, b ,a,,");
@@ -190,6 +196,7 @@ public class IconPacksTest {
 
 		InstanceScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).put(IconPackPreferences.ENABLED_ICON_PACKS, "c");
 		assertEquals(List.of("c"), preferences().getEnabledIconPackIds());
+		assertEquals(List.of("a", "b"), preferences().getDefaultEnabledIconPackIds());
 	}
 
 	@Test

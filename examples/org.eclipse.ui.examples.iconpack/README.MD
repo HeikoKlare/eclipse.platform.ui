@@ -3,7 +3,7 @@
 This example demonstrate how to create an icon pack for the Eclipse IDE or a custom RCP application.
 
 > This example replaces resources with the Equinox transforms hook, which suits products that fully control their
-> content. To provide icon packs that products can enable and combine via a preference, see the
+> content. To provide icon packs that users can select and combine in the preferences, see the
 > `org.eclipse.e4.ui.iconpacks.iconPacks` extension point and the `org.eclipse.ui.examples.iconpacks` example.
 
 An icon pack on a technical level is a simple bundle that can be installed like any other piece of software and

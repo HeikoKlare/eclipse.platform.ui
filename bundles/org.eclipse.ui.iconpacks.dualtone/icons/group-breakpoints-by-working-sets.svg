@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" version="1.1" id="svg6">
+  <defs id="defs6">
+    <clipPath clipPathUnits="userSpaceOnUse" id="clipPath7">
+      <g id="g8">
+        <rect width="16" height="16" fill="#ffffff" id="rect8" x="0" y="0" />
+      </g>
+    </clipPath>
+    </defs>
+  <circle style="fill:#a8a8a8;fill-opacity:1;stroke:none;stroke-width:3.00001;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill" id="path48-5" cx="12.375" cy="11.786332" r="3.625" />
+  <circle style="fill:#a8a8a8;fill-opacity:1;stroke:none;stroke-width:3.00001;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill" id="path48-5-6" cx="8" cy="4.2136679" r="3.625" />
+  <circle style="fill:#a8a8a8;fill-opacity:1;stroke:none;stroke-width:3.00001;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill" id="path48-5-3" cx="3.625" cy="11.786332" r="3.625" />
+</svg>

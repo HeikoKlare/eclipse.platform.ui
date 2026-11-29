@@ -15,11 +15,15 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.eclipse.core.runtime.preferences.DefaultScope;
 import org.eclipse.core.runtime.preferences.IPreferencesService;
 import org.eclipse.core.runtime.preferences.IScopeContext;
+import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
+import org.osgi.service.prefs.BackingStoreException;
+import org.osgi.service.prefs.Preferences;
 
 /**
  * Access to the preference that stores the enabled icon packs in the order of
@@ -62,6 +66,31 @@ public final class IconPackPreferences {
 	 */
 	public List<String> getEnabledIconPackIds() {
 		return parse(service.getString(QUALIFIER, ENABLED_ICON_PACKS, "", null)); //$NON-NLS-1$
+	}
+
+	/**
+	 * @return the IDs of the icon packs enabled by default, e.g., by the
+	 *         <code>plugin_customization.ini</code> of the product, ordered by
+	 *         precedence
+	 */
+	public List<String> getDefaultEnabledIconPackIds() {
+		return parse(getNode(DefaultScope.SCOPE).get(ENABLED_ICON_PACKS, "")); //$NON-NLS-1$
+	}
+
+	/**
+	 * Stores the IDs of the enabled icon packs in the instance scope.
+	 *
+	 * @param iconPackIds the IDs of the enabled icon packs, ordered by precedence
+	 * @throws BackingStoreException if the preference cannot be stored
+	 */
+	public void setEnabledIconPackIds(List<String> iconPackIds) throws BackingStoreException {
+		Preferences node = getNode(InstanceScope.SCOPE);
+		node.put(ENABLED_ICON_PACKS, String.join(SEPARATOR, iconPackIds));
+		node.flush();
+	}
+
+	private Preferences getNode(String scope) {
+		return service.getRootNode().node(scope).node(QUALIFIER);
 	}
 
 	/**

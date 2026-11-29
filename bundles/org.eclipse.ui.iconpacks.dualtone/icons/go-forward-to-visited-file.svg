@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" version="1.1" id="svg5">
+  <defs id="defs5">
+    <mask id="path-1-inside-1_1_2" fill="#ffffff">
+      <rect width="10" height="10" rx="1" id="rect2" x="0" y="0" />
+    </mask>
+    <clipPath clipPathUnits="userSpaceOnUse" id="clipPath1">
+      <g id="g3">
+        <rect width="16" height="16" fill="#ffffff" id="rect3" x="0" y="0" />
+      </g>
+    </clipPath>
+  </defs>
+  <path id="rect1" style="display:inline;fill:#a8a8a8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round" d="M 0.75 0 C 0.335786 0 0 0.44770002 0 1 L 0 15 C 0 15.5523 0.335786 16 0.75 16 L 9.7128906 16 C 9.3212291 15.085278 9.4948513 13.97015 10.232422 13.232422 L 11.464844 12 L 10.232422 10.767578 C 9.2689169 9.803867 9.2689169 8.1961332 10.232422 7.2324219 C 10.701901 6.7624347 11.337041 6.50146 11.994141 6.5 C 11.996093 6.4999957 11.998047 6.4999996 12 6.5 L 12 3.9414062 A 2.3753742 2.3753742 0 0 0 11.308594 2.265625 L 9.7949219 0.74414062 A 2.5296687 2.5296687 0 0 0 8.0019531 0 L 0.75 0 z " />
+  <path id="path4" style="fill:#ff7f27;stroke-linecap:round" d="m 12.11148,8.0060106 a 1,1 0 0 1 0.595703,0.28711 l 3,3.0000004 a 1,1 0 0 1 0,1.414062 l -3,3 a 1,1 0 0 1 -1.414062,0 1,1 0 0 1 0,-1.414062 L 13.58609,12.000152 11.293121,9.7071826 a 1,1 0 0 1 0,-1.414062 1,1 0 0 1 0.818359,-0.28711 z" />
+</svg>

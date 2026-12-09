@@ -36,6 +36,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.ScrollBar;
 import org.eclipse.swt.widgets.Scrollable;
@@ -68,7 +69,10 @@ import org.eclipse.ui.internal.findandreplace.FindReplaceMessages;
 import org.eclipse.ui.internal.findandreplace.HistoryStore;
 import org.eclipse.ui.internal.findandreplace.IFindReplaceLogic;
 import org.eclipse.ui.internal.findandreplace.SearchOptions;
+import org.eclipse.ui.internal.findandreplace.status.FindAllStatus;
 import org.eclipse.ui.internal.findandreplace.status.IFindReplaceStatus;
+import org.eclipse.ui.internal.findandreplace.status.ReplaceAllStatus;
+import org.eclipse.ui.internal.texteditor.NLSUtility;
 
 import org.eclipse.ui.texteditor.FindReplaceAction;
 import org.eclipse.ui.texteditor.IAbstractTextEditorHelpContextIds;
@@ -100,11 +104,13 @@ public class FindReplaceOverlay {
 
 	private Composite searchContainer;
 	private HistoryTextWrapper searchBar;
+	private Label searchStatusLabel;
 	private AccessibleToolBar searchTools;
 	private AccessibleToolBar closeTools;
 
 	private Composite replaceContainer;
 	private HistoryTextWrapper replaceBar;
+	private Label replaceStatusLabel;
 	private AccessibleToolBar replaceTools;
 
 	private Color widgetBackgroundColor;
@@ -321,7 +327,7 @@ public class FindReplaceOverlay {
 	}
 
 	private void performSelectAll() {
-		performShowingBusyIndicator(findReplaceLogic::performSelectAll);
+		evaluateStatusAfterFind(performShowingBusyIndicator(findReplaceLogic::performSelectAll));
 		searchBar.storeHistory();
 	}
 
@@ -348,6 +354,7 @@ public class FindReplaceOverlay {
 	private final FocusListener targetFocusListener = FocusListener.focusGainedAdapter(__ ->  {
 			removeSearchScope();
 			searchBar.storeHistory();
+			clearStatusMessages();
 	});
 
 	private final KeyListener closeOnTargetEscapeListener = KeyListener.keyPressedAdapter(c -> {
@@ -383,6 +390,7 @@ public class FindReplaceOverlay {
 
 		findReplaceLogic.activate(SearchOptions.GLOBAL);
 		unbindListeners();
+		clearStatusMessages();
 		containerControl.setVisible(false);
 	}
 
@@ -692,6 +700,7 @@ public class FindReplaceOverlay {
 		GridDataFactory.fillDefaults().grab(false, true).align(GridData.CENTER, GridData.END).applyTo(replaceTools);
 		FindReplaceOverlayAction replaceAction = new FindReplaceOverlayAction(() -> {
 			if (getFindString().isEmpty()) {
+				clearStatusMessages();
 				applyErrorColor(replaceBar);
 				return;
 			}
@@ -706,6 +715,7 @@ public class FindReplaceOverlay {
 
 		FindReplaceOverlayAction replaceAllAction = new FindReplaceOverlayAction(() -> {
 			if (getFindString().isEmpty()) {
+				clearStatusMessages();
 				applyErrorColor(replaceBar);
 				return;
 			}
@@ -756,6 +766,24 @@ public class FindReplaceOverlay {
 		});
 		searchBar.setTabList(null);
 		contentAssistSearchField = createContentAssistField(searchBar, true);
+
+		searchStatusLabel = createStatusLabel(searchBarContainer, "searchStatus"); //$NON-NLS-1$
+	}
+
+	/**
+	 * Creates the label right next to an input field, in which the overlay reports
+	 * the result of the last operation started from that field. It only takes up
+	 * space while it has something to show, so that the field keeps its full width
+	 * otherwise.
+	 */
+	private Label createStatusLabel(Composite parent, String id) {
+		Label label = new Label(parent, SWT.NONE);
+		label.setData(ID_DATA_KEY, id);
+		label.setForeground(normalTextForegroundColor);
+		GridDataFactory.fillDefaults().grab(false, false).align(GridData.END, GridData.CENTER).exclude(true)
+				.applyTo(label);
+		label.setVisible(false);
+		return label;
 	}
 
 	private void updateIncrementalSearch() {
@@ -775,9 +803,12 @@ public class FindReplaceOverlay {
 		replaceBar.addModifyListener(e -> {
 			findReplaceLogic.setReplaceString(replaceBar.getText());
 			resetErrorColoring();
+			clearStatusMessages();
 		});
 		replaceBar.addFocusListener(FocusListener.focusLostAdapter(e -> resetErrorColoring()));
 		contentAssistReplaceField = createContentAssistField(replaceBar, false);
+
+		replaceStatusLabel = createStatusLabel(replaceBarContainer, "replaceStatus"); //$NON-NLS-1$
 	}
 
 	private void createSearchContainer() {
@@ -828,6 +859,7 @@ public class FindReplaceOverlay {
 	private void enableSearchTools(boolean enable) {
 		((GridData) searchTools.getLayoutData()).exclude = !enable;
 		searchTools.setVisible(enable);
+		updateStatusLabelVisibility(searchStatusLabel, searchTools);
 	}
 
 	private void enableReplaceToggle(boolean enable) {
@@ -846,6 +878,7 @@ public class FindReplaceOverlay {
 		}
 		((GridData) replaceTools.getLayoutData()).exclude = !enable;
 		replaceTools.setVisible(enable);
+		updateStatusLabelVisibility(replaceStatusLabel, replaceTools);
 	}
 
 	private int getIdealOverlayWidth(Rectangle targetBounds) {
@@ -1023,6 +1056,7 @@ public class FindReplaceOverlay {
 		if (!status.wasSuccessful()) {
 			applyErrorColor(searchBar);
 		}
+		showStatusMessage(status);
 	}
 
 	private void evaluateStatusAfterReplace(IFindReplaceStatus status) {
@@ -1030,6 +1064,59 @@ public class FindReplaceOverlay {
 		if (!status.wasSuccessful()) {
 			applyErrorColor(replaceBar);
 		}
+		showStatusMessage(status);
+	}
+
+	/**
+	 * Reports the number of matches the last operation selected or replaced next
+	 * to the input field it was started from, since unlike a failed operation or a
+	 * single match that result cannot be seen at a glance in the editor.
+	 */
+	private void showStatusMessage(IFindReplaceStatus status) {
+		String selectedMessage = status instanceof FindAllStatus findAllStatus
+				? NLSUtility.format(FindReplaceMessages.FindReplaceOverlay_selectedStatus_label,
+						findAllStatus.getSelectCount())
+				: ""; //$NON-NLS-1$
+		String replacedMessage = status instanceof ReplaceAllStatus replaceAllStatus
+				? NLSUtility.format(FindReplaceMessages.FindReplaceOverlay_replacedStatus_label,
+						replaceAllStatus.getReplaceCount())
+				: ""; //$NON-NLS-1$
+		setStatusMessage(searchStatusLabel, selectedMessage, searchTools);
+		setStatusMessage(replaceStatusLabel, replacedMessage, replaceTools);
+	}
+
+	private void clearStatusMessages() {
+		setStatusMessage(searchStatusLabel, "", searchTools); //$NON-NLS-1$
+		setStatusMessage(replaceStatusLabel, "", replaceTools); //$NON-NLS-1$
+	}
+
+	private static void setStatusMessage(Label label, String message, Control toolsNextToLabel) {
+		if (!okayToUse(label) || message.equals(label.getText())) {
+			return;
+		}
+		label.setText(message);
+		updateStatusLabelVisibility(label, toolsNextToLabel);
+		label.requestLayout();
+	}
+
+	/**
+	 * Shows a status label only while it has a message and the overlay is wide
+	 * enough to show the tool bar next to it as well: in a narrower overlay the
+	 * message would leave hardly any space for the input field.
+	 */
+	private static void updateStatusLabelVisibility(Label label, Control toolsNextToLabel) {
+		if (!okayToUse(label)) {
+			return;
+		}
+		boolean visible = !label.getText().isEmpty() && okayToUse(toolsNextToLabel)
+				&& toolsNextToLabel.getVisible();
+		if (visible == label.getVisible()) {
+			return;
+		}
+		((GridData) label.getLayoutData()).exclude = !visible;
+		((GridLayout) label.getParent().getLayout()).numColumns = visible ? 2 : 1;
+		label.setVisible(visible);
+		label.requestLayout();
 	}
 
 	private void applyErrorColor(HistoryTextWrapper inputField) {

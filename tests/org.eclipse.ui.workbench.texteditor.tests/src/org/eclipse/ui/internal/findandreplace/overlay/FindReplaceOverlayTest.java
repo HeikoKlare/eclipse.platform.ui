@@ -38,6 +38,8 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
 
+import org.eclipse.osgi.util.NLS;
+
 import org.eclipse.text.tests.Accessor;
 
 import org.eclipse.jface.bindings.keys.KeyStroke;
@@ -51,6 +53,7 @@ import org.eclipse.jface.text.TextViewer;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchPartSite;
 import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.internal.findandreplace.FindReplaceMessages;
 import org.eclipse.ui.internal.findandreplace.FindReplaceUITest;
 import org.eclipse.ui.internal.findandreplace.SearchOptions;
 
@@ -378,6 +381,95 @@ public class FindReplaceOverlayTest extends FindReplaceUITest<OverlayAccess> {
 		ISelection selection= getTextViewer().getSelection();
 		assertInstanceOf(IMultiTextSelection.class, selection);
 		assertEquals(3, ((IMultiTextSelection) selection).getRegions().length);
+	}
+
+	@Test
+	public void testSelectAllCountIsShownNextToSearchFieldUntilNextInput() {
+		initializeTextViewerWithFindReplaceUI("foo bar foo bar foo");
+		OverlayAccess dialog= getDialog();
+		dialog.setFindText("bar");
+
+		dialog.pressSelectAll();
+		assertEquals(selectedMessage(2), dialog.getSearchStatusMessage());
+		assertEquals("", dialog.getReplaceStatusMessage());
+
+		dialog.setFindText("");
+		assertEquals("", dialog.getSearchStatusMessage());
+	}
+
+	@Test
+	public void testReplaceAllCountIsShownNextToReplaceFieldUntilNextInput() {
+		initializeTextViewerWithFindReplaceUI("foo bar foo bar foo");
+		OverlayAccess dialog= getDialog();
+		dialog.setFindText("foo");
+		dialog.setReplaceText("baz");
+
+		dialog.performReplaceAll();
+		assertEquals("baz bar baz bar baz", getTextViewer().getDocument().get());
+		assertEquals(replacedMessage(3), dialog.getReplaceStatusMessage());
+		assertEquals("", dialog.getSearchStatusMessage());
+
+		dialog.setReplaceText("qux");
+		assertEquals("", dialog.getReplaceStatusMessage());
+	}
+
+	@Test
+	public void testOnlyResultOfLastOperationIsShown() {
+		initializeTextViewerWithFindReplaceUI("foo bar foo bar foo");
+		OverlayAccess dialog= getDialog();
+		dialog.setFindText("foo");
+		dialog.setReplaceText("baz");
+
+		dialog.pressSelectAll();
+		assertEquals(selectedMessage(3), dialog.getSearchStatusMessage());
+
+		dialog.performReplaceAll();
+		assertEquals("", dialog.getSearchStatusMessage());
+		assertEquals(replacedMessage(3), dialog.getReplaceStatusMessage());
+
+		dialog.setFindText("bar");
+		dialog.pressSelectAll();
+		assertEquals(selectedMessage(2), dialog.getSearchStatusMessage());
+		assertEquals("", dialog.getReplaceStatusMessage());
+	}
+
+	@Test
+	public void testNoStatusMessageForWrappedOrUnsuccessfulSearch() {
+		initializeTextViewerWithFindReplaceUI("foo bar foo");
+		OverlayAccess dialog= getDialog();
+		dialog.setFindText("foo");
+		dialog.pressSelectAll();
+		assertEquals(selectedMessage(2), dialog.getSearchStatusMessage());
+
+		// Wrapping is shown in the editor, which jumps back to the first match
+		dialog.pressSearch(true);
+		dialog.pressSearch(true);
+		assertEquals("", dialog.getSearchStatusMessage());
+
+		// A missing match is indicated by the color of the input field instead
+		dialog.setFindText("baz");
+		dialog.pressSelectAll();
+		assertEquals("", dialog.getSearchStatusMessage());
+	}
+
+	@Test
+	public void testStatusMessageIsClearedOnReopen() {
+		initializeTextViewerWithFindReplaceUI("foo bar foo");
+		OverlayAccess dialog= getDialog();
+		dialog.setFindText("foo");
+		dialog.pressSelectAll();
+		assertEquals(selectedMessage(2), dialog.getSearchStatusMessage());
+
+		reopenFindReplaceUIForTextViewer();
+		assertEquals("", getDialog().getSearchStatusMessage());
+	}
+
+	private static String selectedMessage(int count) {
+		return NLS.bind(FindReplaceMessages.FindReplaceOverlay_selectedStatus_label, Integer.valueOf(count));
+	}
+
+	private static String replacedMessage(int count) {
+		return NLS.bind(FindReplaceMessages.FindReplaceOverlay_replacedStatus_label, Integer.valueOf(count));
 	}
 
 	@Test

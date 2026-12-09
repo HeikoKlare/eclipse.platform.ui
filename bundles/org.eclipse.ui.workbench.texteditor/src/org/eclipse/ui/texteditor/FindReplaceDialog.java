@@ -65,6 +65,9 @@ import org.eclipse.jface.text.IFindReplaceTargetExtension3;
 import org.eclipse.jface.text.IFindReplaceTargetExtension4;
 import org.eclipse.jface.text.TextUtilities;
 
+import org.eclipse.ui.IEditorPart;
+import org.eclipse.ui.IWorkbenchPage;
+import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.fieldassist.ContentAssistCommandAdapter;
 import org.eclipse.ui.internal.SearchDecoration;
@@ -74,8 +77,13 @@ import org.eclipse.ui.internal.findandreplace.FindReplaceMessages;
 import org.eclipse.ui.internal.findandreplace.HistoryStore;
 import org.eclipse.ui.internal.findandreplace.IFindReplaceLogic;
 import org.eclipse.ui.internal.findandreplace.SearchOptions;
+import org.eclipse.ui.internal.findandreplace.status.FindAllStatus;
+import org.eclipse.ui.internal.findandreplace.status.FindStatus;
 import org.eclipse.ui.internal.findandreplace.status.IFindReplaceStatus;
 import org.eclipse.ui.internal.findandreplace.status.InvalidRegExStatus;
+import org.eclipse.ui.internal.findandreplace.status.NoStatus;
+import org.eclipse.ui.internal.findandreplace.status.ReplaceAllStatus;
+import org.eclipse.ui.internal.texteditor.NLSUtility;
 import org.eclipse.ui.internal.texteditor.SWTUtil;
 
 /**
@@ -681,7 +689,10 @@ class FindReplaceDialog extends Dialog {
 
 	private void updateFindString() {
 		if (okToUse(fFindField)) {
-			findReplaceLogic.setFindStringAndSearchIncrementally(fFindField.getText());
+			IFindReplaceStatus status = findReplaceLogic.setFindStringAndSearchIncrementally(fFindField.getText());
+			if (findReplaceLogic.isAvailableAndActive(SearchOptions.INCREMENTAL)) {
+				updateEditorStatusLine(status);
+			}
 		}
 	}
 
@@ -1400,7 +1411,58 @@ class FindReplaceDialog extends Dialog {
 				fStatusLabel.setForeground(JFaceColors.getErrorText(fStatusLabel.getDisplay()));
 			}
 		}
+		updateEditorStatusLine(status);
+	}
 
+	/**
+	 * Reports the outcome of the last find/replace operation in the status line of
+	 * the active editor as well, where it remains visible after the dialog has been
+	 * closed. Invalid input is left out, since it is only shown in the dialog.
+	 */
+	private void updateEditorStatusLine(IFindReplaceStatus status) {
+		String message;
+		if (status instanceof FindStatus findStatus) {
+			message = switch (findStatus.getMessageCode()) {
+			case NO_MATCH -> NLSUtility.format(FindReplaceMessages.FindReplace_Status_noMatchWithValue_label,
+					fFindField.getText());
+			case WRAPPED -> FindReplaceMessages.FindReplace_Status_wrapped_label;
+			case READONLY -> null;
+			};
+		} else if (status instanceof ReplaceAllStatus || status instanceof FindAllStatus) {
+			message = status.accept(new FindReplaceLogicMessageGenerator());
+		} else if (status instanceof NoStatus) {
+			message = ""; //$NON-NLS-1$
+		} else {
+			message = null;
+		}
+		if (message != null) {
+			IEditorStatusLine statusLine = getEditorStatusLine();
+			if (statusLine != null) {
+				statusLine.setMessage(false, message, null);
+			}
+		}
+	}
+
+	/**
+	 * Returns the status line of the active editor or <code>null</code> if there is
+	 * no such editor.
+	 *
+	 * @return the status line of the active editor
+	 */
+	private static IEditorStatusLine getEditorStatusLine() {
+		IWorkbenchWindow window = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
+		if (window == null) {
+			return null;
+		}
+		IWorkbenchPage page = window.getActivePage();
+		if (page == null) {
+			return null;
+		}
+		IEditorPart editor = page.getActiveEditor();
+		if (editor == null) {
+			return null;
+		}
+		return editor.getAdapter(IEditorStatusLine.class);
 	}
 
 	private String getCurrentSelection() {

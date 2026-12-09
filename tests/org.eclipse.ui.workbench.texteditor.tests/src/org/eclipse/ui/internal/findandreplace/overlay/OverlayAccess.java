@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.ToolItem;
 
 import org.eclipse.jface.text.IFindReplaceTarget;
@@ -65,6 +66,10 @@ class OverlayAccess implements IFindReplaceUIAccess {
 
 	private final ToolItem replaceAllButton;
 
+	private final Label searchStatus;
+
+	private final Label replaceStatus;
+
 	private final FindReplaceOverlay overlay;
 
 	OverlayAccess(IFindReplaceTarget findReplaceTarget, FindReplaceOverlay findReplaceOverlay) {
@@ -85,6 +90,8 @@ class OverlayAccess implements IFindReplaceUIAccess {
 		replace= widgetExtractor.findHistoryTextWrapper("replaceInput");
 		replaceButton= widgetExtractor.findToolItem("replaceOne");
 		replaceAllButton= widgetExtractor.findToolItem("replaceAll");
+		searchStatus= widgetExtractor.findLabel("searchStatus");
+		replaceStatus= widgetExtractor.findLabel("replaceStatus");
 	}
 
 	private Composite getContainerControl() {
@@ -248,6 +255,26 @@ class OverlayAccess implements IFindReplaceUIAccess {
 	public void performReplace() {
 		openReplaceDialog();
 		replaceButton.notifyListeners(SWT.Selection, null);
+	}
+
+	/**
+	 * {@return the result of the last operation that the overlay currently shows
+	 * next to the search field, or an empty string if it shows none}
+	 */
+	public String getSearchStatusMessage() {
+		return getShownText(searchStatus);
+	}
+
+	/**
+	 * {@return the result of the last operation that the overlay currently shows
+	 * next to the replace field, or an empty string if it shows none}
+	 */
+	public String getReplaceStatusMessage() {
+		return getShownText(replaceStatus);
+	}
+
+	private static String getShownText(Label label) {
+		return label.getVisible() ? label.getText() : "";
 	}
 
 	public String getSearchForwardToolTipText() {
